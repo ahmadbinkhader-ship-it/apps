@@ -1,0 +1,35 @@
+{
+ "name": "نعيش مع آية",
+ "short_name": "نعيش مع آية",
+ "description": "365 يومًا مع آيات القرآن: تدبر ومشاهد وتطبيق",
+ "lang": "ar",
+ "dir": "rtl",
+ "id": "./",
+ "start_url": "./#today",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#06444e",
+ "theme_color": "#06444e",
+ "categories": [
+  "education",
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

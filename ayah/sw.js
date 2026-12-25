@@ -1,0 +1,7 @@
+// يحفظ التطبيق كاملًا ليعمل دون إنترنت؛ الأخبار تُطلب من الشبكة أولًا
+const C='ayah-d5f56e8115',F=["./", "data/days.json", "data/news.json", "data/sites.json", "fonts/amiri-quran-arabic-400-normal.woff2", "fonts/aref-ruqaa-arabic-700-normal.woff2", "fonts/el-messiri-arabic-600-normal.woff2", "fonts/el-messiri-arabic-700-normal.woff2", "fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2", "fonts/ibm-plex-sans-arabic-latin-400-normal.woff2", "fonts/ibm-plex-sans-arabic-latin-600-normal.woff2", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-mask.png", "index.html", "js/app.js", "js/scenes.js", "js/three.lib.js", "manifest.webmanifest"];
+addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ayah-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+if(u.pathname.endsWith('news.json')){e.respondWith(fetch(e.request).then(r=>{const k=r.clone();if(r.ok)caches.open(C).then(c=>c.put('data/news.json',k));return r;}).catch(()=>caches.match('data/news.json')));return;}
+e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)));});
