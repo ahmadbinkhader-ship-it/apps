@@ -1,0 +1,33 @@
+{
+  "name": "ayah-app",
+  "productName": "نعيش مع آية",
+  "version": "1.0.0",
+  "description": "365 يومًا مع آيات القرآن: تدبر ومشاهد وتطبيق — إعداد م. أحمد خضر عريقات",
+  "author": "أحمد خضر عريقات",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.uraiqat.ayah",
+    "files": ["main.js", "app/**/*"],
+    "directories": { "buildResources": "build" },
+    "win": {
+      "target": ["appx"],
+      "icon": "build/icon.png",
+      "executableName": "AyahApp"
+    },
+    "appx": {
+      "identityName": "AboKhader.AyahApp",
+      "publisher": "CN=6F7DEFF2-4122-4064-9EA1-202916C5918B",
+      "publisherDisplayName": "Abo Khader",
+      "displayName": "نعيش مع آية",
+      "languages": ["ar-JO", "en-US"],
+      "backgroundColor": "#06444e",
+      "showNameOnTiles": true,
+      "applicationId": "AyahApp"
+    },
+    "artifactName": "AyahApp-${version}.${ext}"
+  }
+}
