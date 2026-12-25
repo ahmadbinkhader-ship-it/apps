@@ -1,0 +1,73 @@
+name: Build Ayah Store package
+on:
+  workflow_dispatch:
+    inputs:
+      identity_name:
+        description: "Package/Identity/Name from Partner Center"
+        required: true
+      version:
+        description: "App version (e.g. 1.0.0)"
+        required: true
+        default: "1.0.0"
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Copy app into desktop shell
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ayah-store/app | Out-Null
+          Copy-Item -Recurse -Force ayah/* ayah-store/app/
+          Remove-Item ayah-store/app/sw.js
+      - name: Make tile icons and Store logo
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force ayah-store/build/appx, ayah-store/store | Out-Null
+          $src = [System.Drawing.Image]::FromFile((Resolve-Path ayah/icons/icon-512.png).Path)
+          function Save-Icon($w, $h, $path) {
+            $bmp = New-Object System.Drawing.Bitmap($w, $h)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.InterpolationMode = 'HighQualityBicubic'
+            $g.Clear([System.Drawing.ColorTranslator]::FromHtml('#06444e'))
+            $s = [Math]::Min($w, $h)
+            $g.DrawImage($src, [int](($w - $s) / 2), [int](($h - $s) / 2), $s, $s)
+            $bmp.Save((Join-Path $PWD $path), [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+          }
+          Save-Icon 512 512 ayah-store/build/icon.png
+          Save-Icon 50 50 ayah-store/build/appx/StoreLogo.png
+          Save-Icon 44 44 ayah-store/build/appx/Square44x44Logo.png
+          Save-Icon 150 150 ayah-store/build/appx/Square150x150Logo.png
+          Save-Icon 310 150 ayah-store/build/appx/Wide310x150Logo.png
+          Save-Icon 300 300 ayah-store/store/logo-300x300.png
+      - name: Apply identity and version
+        shell: pwsh
+        working-directory: ayah-store
+        env:
+          ID_NAME: ${{ inputs.identity_name }}
+          VER: ${{ inputs.version }}
+        run: |
+          $p = Get-Content package.json -Raw -Encoding utf8 | ConvertFrom-Json
+          $p.build.appx.identityName = $env:ID_NAME
+          $p.version = $env:VER
+          $p | ConvertTo-Json -Depth 20 | Set-Content package.json -Encoding utf8
+      - working-directory: ayah-store
+        run: npm install
+      - working-directory: ayah-store
+        run: npx electron-builder --win appx --publish never
+      - name: Store screenshots
+        working-directory: ayah-store
+        continue-on-error: true
+        timeout-minutes: 5
+        run: npx electron shots.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ayah-windows
+          path: |
+            ayah-store/dist/*.appx
+            ayah-store/store/*.png
+            ayah-store/screenshots/*.png
